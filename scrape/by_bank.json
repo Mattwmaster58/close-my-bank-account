@@ -6939,6 +6939,12 @@
       "method": "phone",
       "success": true,
       "timestamp": 1790011620
+    },
+    {
+      "comment_id": "2454174",
+      "method": "phone",
+      "success": true,
+      "timestamp": 1794598200
     }
   ],
   "UFB Direct": [
