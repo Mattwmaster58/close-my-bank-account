@@ -66,12 +66,14 @@ def _is_retryable_api_error(exc: Exception) -> bool:
     return code in _RETRYABLE_STATUS_CODES
 
 
-def _send_with_retry(send_fn, *, max_attempts=6, base_delay=10.0):
+def _send_with_retry(send_fn, *, max_attempts=10, base_delay=10.0, max_delay=300.0):
     """Call send_fn(), retrying transient Gemini API errors with exponential backoff.
 
     The Gemini API occasionally returns 503 "high demand" spikes; without a
     retry the whole nightly workflow fails. Waits ~10s, ~20s, ~40s, ... with
-    jitter between attempts.
+    jitter between attempts, capped at ~5 minutes per wait, for up to 10
+    attempts (~25 minutes total) so a spike lasting longer than the old
+    ~9-minute window no longer kills the run.
     """
     delay = base_delay
     for attempt in range(1, max_attempts + 1):
@@ -80,10 +82,11 @@ def _send_with_retry(send_fn, *, max_attempts=6, base_delay=10.0):
         except genai_errors.APIError as exc:
             if not _is_retryable_api_error(exc) or attempt == max_attempts:
                 raise
-            sleep_s = delay + random.uniform(0, delay)
+            sleep_s = min(delay + random.uniform(0, delay), max_delay)
             print(
                 f"Gemini API transient error (attempt {attempt}/{max_attempts}): {exc}. "
-                f"Retrying in {sleep_s:.0f}s..."
+                f"Retrying in {sleep_s:.0f}s...",
+                flush=True,
             )
             time.sleep(sleep_s)
             delay *= 2
