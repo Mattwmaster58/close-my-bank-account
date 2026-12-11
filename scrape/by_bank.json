@@ -2423,6 +2423,12 @@
       "method": "chat",
       "success": true,
       "timestamp": 1789152120
+    },
+    {
+      "comment_id": "2472048",
+      "method": "chat",
+      "success": true,
+      "timestamp": 1796951700
     }
   ],
   "Citizens": [
