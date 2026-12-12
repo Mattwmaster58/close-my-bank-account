@@ -1965,6 +1965,12 @@
       "method": "secure-message",
       "success": true,
       "timestamp": 1793123220
+    },
+    {
+      "comment_id": "2472889",
+      "method": "secure-message",
+      "success": true,
+      "timestamp": 1797033540
     }
   ],
   "Chime": [
